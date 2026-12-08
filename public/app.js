@@ -9,7 +9,7 @@ const pct = (v) => v == null ? '<span class="mut">–</span>' : `<span class="${
 const age = (h) => h == null ? '–' : h < 1 ? `${Math.max(1, Math.round(h * 60))}m` : h < 48 ? `${h.toFixed(1)}h` : `${Math.round(h / 24)}d`;
 const col = (s) => s >= TH.filterAt ? 'var(--red)' : s >= TH.cautionAt ? 'var(--amber)' : 'var(--green)';
 const short = (a) => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
-const BAD = /n[i1!]gg|fagg|retard|kike|chink|spic\b|tranny|rape|nazi|hitler|turd|\bcock\b|\bdick\b|pussy|cunt|shit|fuck|porn|nude|slut|whore|bitch|\bpenis\b/i; // keep in sync with server/safe.js
+const BAD = /n[i1!]gg|fagg|retard|kike|chink|spic\b|tranny|rape|nazi|hitler|turd|\bcock\b|\bdick\b|pussy|cunt|shit|fuck|porn|nude|slut|whore|bitch|\bpenis\b|\bass\b|\.ass\b|\barse|\banal\b|\bsex|\btits?\b|\bcum\b|\bhoe\b|\bboob/i; // keep in sync with server/safe.js
 const SAFE = new URLSearchParams(location.search).has('safe'); // ?safe=1 (used for recordings): logos only for CoinGecko-listed coins
 const nm = (s) => BAD.test(s || '') ? '[name hidden]' : s;
 const sym = (s) => BAD.test(s || '') ? '???' : s;
