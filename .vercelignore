@@ -1,0 +1,8 @@
+screens/
+samples/
+scripts/
+data/
+logs/
+.env
+.env.*
+!.env.example

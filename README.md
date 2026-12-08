@@ -4,7 +4,9 @@
 
 *Built from Dec 1, 2026 for the Long Tail hackathon. Everything in this repository was built during the hackathon window.*
 
-An agent that watches trending and newly created Solana DEX pools, checks every token against CoinGecko's onchain data **and** the Solana chain itself, filters out the risky ones, and writes a short plain-English daily brief. It ships with a dark local web UI.
+An agent that watches trending and newly created Solana DEX pools, checks every token against CoinGecko's onchain data **and** the Solana chain itself, filters out the risky ones, and writes a short plain-English daily brief. It ships with a dark web UI.
+
+**Live demo: https://solana-token-radar-agent.vercel.app** (read-only, safe mode on; one shared scan, refreshed server-side about every 10 minutes). Demo video: https://youtu.be/uRUZCBVSShg
 
 ## Screenshots
 
@@ -88,8 +90,24 @@ Stop it with `kill $(cat logs/server.pid)`. Optional env: `PORT` (default 4177),
 
 `scripts/screenshot.mjs` and the two video-recording scripts need `npm install` (playwright-core) plus a Chrome/Chromium binary; the recording scripts also expect a 1920x1080 Xvfb display on `:97`.
 
+## Deploy your own on Vercel
+
+The repo is Vercel-ready (static `public/` plus serverless routes in `api/`, config in `vercel.json`). The live demo above runs exactly this.
+
+1. Import the repo (or `vercel deploy`) and set the **`COINGECKO_API_KEY`** environment variable as a *Secret* (Production + Preview). Optional: `SOLANA_RPC_URL`, `SCAN_TTL_SEC` (default 600).
+2. That is all: no build step, no dependencies.
+
+How it protects the API quota of whoever pays for the key:
+
+- **One shared scan.** `api/radar` runs the agent at most once per `SCAN_TTL_SEC` (10 min) per warm function instance, de-duplicates concurrent requests, and keeps serving the last good scan if a refresh fails (a failed first scan backs off 60 s). Visitors never trigger their own scan: `POST /api/refresh` only acknowledges the click.
+- **CDN caching.** `/api/radar` is sent with `s-maxage=600, stale-while-revalidate`, so Vercel's CDN answers repeat visitors without invoking the function at all (a scan costs about 46 CoinGecko calls, so at most about 6 scans/hour per region).
+- **On-demand per-token calls are cached and limited.** `getTokenLargestAccounts` (public Solana RPC) only runs when a visitor clicks the button in a token drawer, only for tokens in the current scan, is cached 10 min per mint (failures 60 s) and limited to 10 requests/min per IP.
+- **Safe mode is always on** for the public site (crude token names masked server- and client-side, logos only for CoinGecko-listed coins).
+- The key stays in the server environment: it is only sent to CoinGecko as a request header and never appears in an API response, the page or the JS.
+
 ## Changelog
 
+- **Dec 8, 2026**: public Vercel deployment (`api/`, `server/cache.js`, `vercel.json`): shared cached scan, per-IP rate limits, safe mode always on. Per-scan API call counters.
 - **Dec 8, 2026**: README prepared for submission; `.gitignore` fixed so `.env.example` is included while every real `.env` file stays ignored.
 - **Dec 7, 2026**: Holder Check feature (above). Footer now says `getTokenLargestAccounts` is on demand / own RPC. Name blocklist extended so crude token names are masked. Pool column folded into the token cell.
 - **Dec 2-4, 2026**: first build: trending/new pools, token info, Solana RPC mint checks, risk score, daily brief, web UI.
@@ -104,4 +122,4 @@ The API key is only read from the environment, only sent as a request header, an
 - New pools often have no holder data yet; they show `n/a` and get no holder points.
 - Public Solana RPC rate limits `getTokenLargestAccounts`.
 - The brief is generated from templates, not by a language model.
-- The web UI is a local app; there is no public deployment.
+- The public demo shows one shared scan that refreshes at most every ~10 minutes, so it can be a few minutes behind the live market. Run it locally for an on-demand scan.

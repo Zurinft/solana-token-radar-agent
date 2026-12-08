@@ -10,7 +10,7 @@ const age = (h) => h == null ? '–' : h < 1 ? `${Math.max(1, Math.round(h * 60)
 const col = (s) => s >= TH.filterAt ? 'var(--red)' : s >= TH.cautionAt ? 'var(--amber)' : 'var(--green)';
 const short = (a) => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
 const BAD = /n[i1!]gg|fagg|retard|kike|chink|spic\b|tranny|rape|nazi|hitler|turd|\bcock\b|\bdick\b|pussy|cunt|shit|fuck|porn|nude|slut|whore|bitch|\bpenis\b|\bass\b|\.ass\b|\barse|\banal\b|\bsex|\btits?\b|\bcum\b|\bhoe\b|\bboob/i; // keep in sync with server/safe.js
-const SAFE = new URLSearchParams(location.search).has('safe'); // ?safe=1 (used for recordings): logos only for CoinGecko-listed coins
+const SAFE = new URLSearchParams(location.search).has('safe') || !/^(localhost|127\.|\[::1\])/.test(location.hostname); // safe mode is always on for the public site // ?safe=1 (used for recordings): logos only for CoinGecko-listed coins
 const nm = (s) => BAD.test(s || '') ? '[name hidden]' : s;
 const sym = (s) => BAD.test(s || '') ? '???' : s;
 const showImg = (t) => t.image && !t.nsfw && !(SAFE && !t.cg?.coingeckoCoinId);
@@ -73,20 +73,23 @@ function render() {
     if (l.endsWith(':')) return `<p class="hd">${esc(l)}</p>`;
     return `<p class="${last ? 'foot' : ''}">${esc(l)}</p>`;
   }).join('');
-  $('#statusText').textContent = `Live · scanned ${new Date(d.generatedAt).toISOString().slice(11, 16)} UTC`;
+  $('#statusText').textContent = `Live · scanned ${new Date(d.generatedAt).toISOString().slice(11, 16)} UTC${shared ? ' · shared scan, refreshed every ~10 min' : ''}`;
 }
 
+let shared = false; // public deployment: one shared, cached scan
 function setBusy(s) {
   const busy = s?.running;
   $('#statusPill').classList.toggle('busy', !!busy);
   $('#scanBtn').disabled = !!busy;
-  $('#scanBtn').textContent = busy ? 'Scanning…' : 'Run scan';
+  $('#scanBtn').textContent = busy ? 'Scanning…' : shared ? 'Reload' : 'Run scan';
   if (busy) $('#statusText').textContent = s.message || 'Scanning…';
   if (s?.error) $('#statusText').textContent = 'Scan failed: ' + s.error;
 }
 
 async function load() {
   const r = await fetch('/api/radar').then((r) => r.json());
+  shared = !!r.cache?.shared;
+  $('#scanBtn').title = shared ? 'Public demo: one shared scan, refreshed server-side about every 10 minutes' : '';
   setBusy(r.status);
   if (r.data && (!data || r.data.generatedAt !== data.generatedAt)) { data = r.data; render(); }
   if (!r.data && !r.status.running) $('#statusText').textContent = r.status.error ? 'Scan failed: ' + r.status.error : 'No data yet';

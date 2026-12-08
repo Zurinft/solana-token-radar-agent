@@ -21,8 +21,10 @@ async function pool_(fn, items, n) {
   return out;
 }
 
-export async function runRadar({ trending = 14, fresh = 10, log = () => {} } = {}) {
+export async function runRadar({ trending = 14, fresh = 10, log = () => {}, persist = true } = {}) {
   const t0 = Date.now();
+  // per-scan API-call counters (the UI tiles say "calls" for this scan)
+  stats.calls = 0; stats.byEndpoint = {}; rpcStats.calls = 0; rpcStats.limited = 0;
   const used = [];
   log('Fetching trending + new Solana pools from CoinGecko…');
   const [tp, np] = await Promise.all([
@@ -102,9 +104,11 @@ export async function runRadar({ trending = 14, fresh = 10, log = () => {} } = {
     tokens,
   };
   run.brief = writeBrief(run);
-  fs.mkdirSync(path.join(DATA, 'briefs'), { recursive: true });
-  fs.writeFileSync(path.join(DATA, 'latest.json'), JSON.stringify(run));
-  fs.writeFileSync(path.join(DATA, 'briefs', run.generatedAt.slice(0, 10) + '.md'), run.brief.text + '\n');
+  if (persist) {
+    fs.mkdirSync(path.join(DATA, 'briefs'), { recursive: true });
+    fs.writeFileSync(path.join(DATA, 'latest.json'), JSON.stringify(run));
+    fs.writeFileSync(path.join(DATA, 'briefs', run.generatedAt.slice(0, 10) + '.md'), run.brief.text + '\n');
+  }
   log(`Done in ${(run.durationMs / 1000).toFixed(1)}s`);
   return run;
 }
