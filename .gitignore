@@ -1,0 +1,13 @@
+# secrets: never commit a real key
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies and runtime output
+node_modules/
+logs/
+data/
+*.log
+.DS_Store

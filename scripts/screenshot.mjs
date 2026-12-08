@@ -1,0 +1,22 @@
+// Headless screenshots of the running UI. Usage: node scripts/screenshot.mjs [url]
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+const url = process.argv[2] || 'http://127.0.0.1:4177';
+const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1560, height: 1000 }, deviceScaleFactor: 2 });
+await page.goto(url);
+await page.waitForSelector('tr.row');
+await page.waitForTimeout(1500);
+fs.mkdirSync('screens', { recursive: true });
+await page.screenshot({ path: 'screens/01-dashboard.png' });
+await page.screenshot({ path: 'screens/02-dashboard-full.png', fullPage: true });
+await page.click('tr.row >> nth=0');
+await page.waitForTimeout(600);
+await page.screenshot({ path: 'screens/03-token-detail.png' });
+await page.keyboard.press('Escape');
+await page.click('.chip[data-f="filtered"]');
+await page.waitForTimeout(300);
+await page.screenshot({ path: 'screens/04-filtered-view.png' });
+await browser.close();
+console.log('screenshots saved to screens/');

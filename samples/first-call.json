@@ -1,0 +1,39 @@
+{
+  "request": "GET https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?include=base_token,dex&duration=1h",
+  "header": "x-cg-pro-api-key: <YOUR_KEY>",
+  "response_trimmed": {
+    "pools_returned": 20,
+    "first_3": [
+      {
+        "name": "TROLL / SOL",
+        "dex": "pumpswap",
+        "base_token": "TROLL",
+        "price_usd": "0.0202035310",
+        "reserve_in_usd": "1631805.3457",
+        "volume_usd_h1": "2058.5789516314",
+        "price_change_h1_pct": "-0.336",
+        "pool_created_at": "2025-04-20T18:30:26Z"
+      },
+      {
+        "name": "baton / PUMP",
+        "dex": "pumpswap",
+        "base_token": "baton",
+        "price_usd": "0.0037053182",
+        "reserve_in_usd": "285894.1341",
+        "volume_usd_h1": "5485.541020605",
+        "price_change_h1_pct": "4.2",
+        "pool_created_at": "2026-09-09T20:32:15Z"
+      },
+      {
+        "name": "\u306b\u304f\u307e\u308b / SOL",
+        "dex": "pumpswap",
+        "base_token": "\u306b\u304f\u307e\u308b",
+        "price_usd": "0.0000315862",
+        "reserve_in_usd": "11039.6784",
+        "volume_usd_h1": "473.7939349652",
+        "price_change_h1_pct": "0",
+        "pool_created_at": "2026-11-19T06:34:17Z"
+      }
+    ]
+  }
+}

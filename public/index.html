@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Token Radar Agent · Long Tail Hackathon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b110d' stroke='%238dc647' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%238dc647' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%238dc647'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" class="r1"/><circle cx="24" cy="24" r="13" class="r1"/><circle cx="24" cy="24" r="5" class="r1"/>
+      <path d="M24 24 L42 12" class="sweep"/><circle cx="24" cy="24" r="2.4" class="dot"/><circle cx="35" cy="17" r="2" class="blip"/>
+    </svg>
+    <div>
+      <h1>Solana Token Radar <span>Agent</span></h1>
+      <p>AI Agents track · CoinGecko Long Tail hackathon × Superteam</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="statusPill"><i class="live"></i><span id="statusText">Loading…</span></div>
+    <button id="scanBtn" class="btn">Run scan</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats"></section>
+
+  <section class="agent" id="agent">
+    <div class="step"><b>1 · Observe</b><span>Trending + new Solana pools</span><code>/onchain/networks/solana/trending_pools · new_pools</code></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2 · Verify</b><span>Token info, holder check (LP excluded), then mint data from Solana RPC</span><code>/tokens/{mint}/info · top_holders · getMultipleAccounts</code></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3 · Decide</b><span>Risk score 0–100, filter the riskiest</span><code>rule-based · every point has a flag</code></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4 · Report</b><span>Plain-English daily brief</span><code>no predictions · no advice</code></div>
+  </section>
+
+  <div class="grid">
+    <section class="card tablecard">
+      <div class="card-h">
+        <h2>Live Solana pools</h2>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="tablewrap">
+        <table id="tbl">
+          <thead><tr>
+            <th>Token</th><th data-k="age">Age</th><th class="r" data-k="chg1h">1h</th><th class="r" data-k="chg24h">24h</th>
+            <th class="r" data-k="liq">Liquidity</th><th class="r" data-k="vol1h">Vol 1h</th><th class="r" data-k="top10">Holders <small style="text-transform:none;font-weight:500;color:var(--green)">top-10 ex-LP</small></th><th>On-chain</th><th data-k="risk">Risk</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="card brief">
+      <div class="card-h"><h2>Daily brief</h2><span class="tag">auto-generated</span></div>
+      <div id="briefBody" class="brief-body"></div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="powered">
+    <div class="pb"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11" fill="#8dc647"/><circle cx="14.5" cy="9.5" r="1.6" fill="#0b110d"/><path d="M5.5 14.5c2 3.2 6.2 4.2 9.6 2.2" stroke="#0b110d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+      <b>Powered by CoinGecko API</b></div>
+    <div class="eps">
+      <span>CoinGecko (Analyst, Pro API):</span>
+      <code>/onchain/networks/solana/trending_pools</code>
+      <code>/onchain/networks/solana/new_pools</code>
+      <code>/onchain/networks/solana/tokens/{mint}/info</code>
+      <code>/onchain/networks/solana/tokens/{mint}/top_holders</code>
+    </div>
+    <div class="eps">
+      <span>Solana JSON-RPC:</span>
+      <code>getMultipleAccounts (jsonParsed mints)</code>
+      <code>getTokenLargestAccounts (on demand / own RPC)</code>
+    </div>
+  </div>
+  <p class="disc">Built Dec 2026 for the CoinGecko × Superteam Long Tail hackathon. Data signals only. Not financial advice, no predictions. Risk scores are rule-based and can be wrong.</p>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<script src="app.js"></script>
+</body>
+</html>
